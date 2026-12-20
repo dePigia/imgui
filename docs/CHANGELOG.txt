@@ -78,15 +78,24 @@ Other Changes:
     for scrollbar visibility evaluation. (#7252)
   - Fixed BeginChild() with size 0 on an axis using previous content sizes when
     no space was available on that axis, instead of using the minimum child size.
+  - Windows programmatically made offscreen don't attempt to draw their decorations.
 - Tables:
   - With `ImGuiTableFlags_SizingStretchProp`: fixed a division per zero in when
     initializing new columns. Was not very harmful but detectable by UBSan. (#9647)
   - With `ImGuiTableFlags_SizingStretchProp`: improved initial auto-fit output
     for non-resizable columns. Fixed oversized auto-resizing parent windows
     caused by provisional weights columns. (#9647)
+- Multi-Select:
+  - Fixed Box-Select interfering with clicking on empty space of an overlapping
+    child popup. (#9656, #8364) [@dougbinks]
+- Drags, Slides:
+  - Fixed `DragScalar()` clamping to the wrong end of the range when increasing
+    a value at or below the minimum caused an integer overflow.
 - ColorEdit:
   - Made setting `io.ConfigColorEditFlags` accepting of missing flags, to match
     legacy `SetColorEditOptions()` filling in those bits for you. (#9640)
+- ImGuiTextFilter:
+  - Added `SetFilter()` helper. (#2435)
 - DrawList:
   - AddRect(): workaround for a MSVC /O2 compiler bug introduced in MSVC 19.44 (VS2022 17.14+)
     which corrupted output in the `_AddRectTinyRounding()` path. (#9651) [@soufianekhiat]
@@ -104,12 +113,33 @@ Other Changes:
     fractional ClipRect values gets interpreted the same way. (#9641, #4464) [@johmani]
   - GLFW: on Windows/X11/Wayland, if GLFW_LOCK_KEY_MODS is set (GLFW 3.3+): translate
     keypad presses when NumLock is disabled. (#9627) [@JamesWrigley]
+  - GLFW: fixed occasional incorrect `io.DisplayFramebufferScale` values during
+    window resizing on X11 when Wayland support was disabled or Wayland headers
+    were unavailable. (Regression in 1.92.6) (#8920, #8921, #9109, #9116, #9225)
   - SDL2: on Windows/X11/Wayland, when NumLock is disabled, translate keypad presses
     to their respective legacy alternative (7=Home, 8=UpArrow, 9=PageUp, etc.). (#9627)
   - SDL3: check for `SDLK_KP_xxxx keys` instead of `SDL_SCANCODE_KP_xxxx` scancodes,
     which allows `SDL_SetHint(SDL_HINT_KEYCODE_OPTIONS, "hide_numpad")` to work.
     Reverts 1.91.0 change following early SDL3 api as `SDLK_KP_xxx` values were
     reintroduced shortly after. (#9627, #7761, #7762)
+  - Vulkan: added support for using descriptor heaps (VK_EXT_descriptor_heap):
+    (#9506, #9374, #9437, #914) [@janagor, @achaulk, @ocornut]
+    - Changes semantic of `ImTextureID`:
+      - In descriptor pool mode:
+        - ImTextureID = VkDescriptorSet to VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        - need registration via `ImGui_ImplVulkan_AddTexture()`/`ImGui_ImplVulkan_RemoveTexture()`
+      - In descriptor heap mode *NEW*:
+        - ImTextureID = heap index into your image/sampler heaps.
+        - no need for texture registration.
+        - note that `ImTextureID_Invalid` becomes an invalid values for textures.
+          it defualts to 0 but may be redefined in your imconfig file.
+    - Enable by setting `bool UseDescriptorHeap` and filling `DescriptorHeapInfo`
+      in initialization struct. Application needs to provide handlers for
+      allocating/deallocating images and samplers.
+    - Bind both heaps with `vkCmdBindResourceHeapEXT()`/`vkCmdBindSamplerHeapEXT()`
+      before calling `ImGui_ImplVulkan_RenderDrawData()`.
+    - Backends provide a lightweight optional helper `ImGui_ImplVulkanH_HeapAllocator`
+      which is used by our example but may be ignored in your real application.
   - Vulkan: store dynamic rendering function pointers per context. With Vulkan
     prototypes or Volk, `ImGui_ImplVulkan_LoadFunctions(api_version, device, nullptr)`
     now loads them using `vkGetDeviceProcAddr()`. (#6616)
@@ -120,6 +150,9 @@ Other Changes:
 - Examples:
   - GLFW/SDL2/SDL3+WebGPU: first request adapter with Core feature level,
     fall back to Compatibility. (#9643) [@johmani]
+  - GLFW/SDL3+Vulkan: added compile-time support for `VK_EXT_descriptor_heap`.
+    (intentionally not included support in SDL2+Vulkan and Win32+Vulkan examples
+    for simplicity). (#9506, #9374, #9437) [@janagor, @achaulk, @ocornut]
 
 
 -----------------------------------------------------------------------
