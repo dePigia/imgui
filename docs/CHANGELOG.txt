@@ -88,9 +88,12 @@ Other Changes:
 - Multi-Select:
   - Fixed Box-Select interfering with clicking on empty space of an overlapping
     child popup. (#9656, #8364) [@dougbinks]
-- Drags, Slides:
+- Drags, Sliders:
   - Fixed `DragScalar()` clamping to the wrong end of the range when increasing
     a value at or below the minimum caused an integer overflow.
+- Tab Bars:
+  - Fixed out of bound access in the case when there are no tabs in the
+    central/scrollable section. (Regression in 1.93.0). (#9655) [@micb25]
 - ColorEdit:
   - Made setting `io.ConfigColorEditFlags` accepting of missing flags, to match
     legacy `SetColorEditOptions()` filling in those bits for you. (#9640)
@@ -111,6 +114,7 @@ Other Changes:
   - Allegro5, Metal, Metal4, OpenGL 2/3, SDLGPU3, SDLRenderer2/3, Vulkan, WGPU:
     round scissor rectangle consistently across all backends so that accidentally
     fractional ClipRect values gets interpreted the same way. (#9641, #4464) [@johmani]
+  - Android: fixed support for multiple contexts. (#9660, #9657) [@wyq0918dev]
   - GLFW: on Windows/X11/Wayland, if GLFW_LOCK_KEY_MODS is set (GLFW 3.3+): translate
     keypad presses when NumLock is disabled. (#9627) [@JamesWrigley]
   - GLFW: fixed occasional incorrect `io.DisplayFramebufferScale` values during
